@@ -284,11 +284,18 @@ private fun StatusTile(title: String, detail: String, modifier: Modifier = Modif
 }
 
 private fun explainIntent(intent: VoiceIntent): String {
-    if (intent.originalText.isBlank()) return "No llegué a escuchar el pedido. Probá otra vez."
-    if (intent.action == DeviceAction.UNKNOWN) return "Recibí tu instrucción, pero todavía necesito identificar la acción. Probá con encender, apagar, consultar o agregar."
-    if (intent.action == DeviceAction.ADD_DEVICE) return "Entendido. El asistente de vinculación estará disponible cuando incorporemos los adaptadores compatibles."
-    if (intent.action == DeviceAction.QUERY_STATUS) return "Todavía no hay luces ni dispositivos vinculados para consultar."
-    if (intent.action == DeviceAction.TURN_OFF_ALL) return "Entendido. No hay dispositivos vinculados; no se envió ninguna orden."
+    if (intent.originalText.isBlank()) return "No llegué a escucharte. Cuando quieras, contame qué necesitás."
+
+    val hello = if (intent.includesGreeting) "¡Hola! Estoy muy bien, gracias por preguntar. " else ""
+    if (intent.greetingOnly) return "${hello}Acá estoy, listo para ayudarte con tu hogar. ¿Qué te gustaría hacer?"
+
+    if (intent.action == DeviceAction.UNKNOWN) {
+        return if (intent.includesGreeting) "${hello}Te escuché. Contame qué querés hacer y lo vemos juntos."
+        else "Te escuché. Todavía no pude reconocer qué necesitás; probá contármelo con otras palabras."
+    }
+    if (intent.action == DeviceAction.ADD_DEVICE) return "${hello}Claro. La vinculación de dispositivos estará disponible cuando incorporemos los adaptadores compatibles."
+    if (intent.action == DeviceAction.QUERY_STATUS) return "${hello}Por ahora todavía no hay dispositivos vinculados a este hogar para consultar."
+    if (intent.action == DeviceAction.TURN_OFF_ALL) return "${hello}Entendido. Todavía no hay dispositivos vinculados, así que no envié ninguna orden."
     val room = intent.room?.let { " del $it" }.orEmpty()
     val device = when (intent.deviceType) {
         "light" -> "luz"
@@ -296,10 +303,14 @@ private fun explainIntent(intent: VoiceIntent): String {
         "blind" -> "persiana"
         else -> "dispositivo"
     }
-    return when (intent.action) {
-        DeviceAction.TURN_ON -> "Entendido: querés encender la $device$room. Todavía no hay un módulo vinculado, así que no se ejecutó ninguna acción."
-        DeviceAction.TURN_OFF -> "Entendido: querés apagar la $device$room. Todavía no hay un módulo vinculado, así que no se ejecutó ninguna acción."
-        DeviceAction.SET_BRIGHTNESS -> "Entendido: querés ajustar la intensidad. Para hacerlo necesitaremos una luz y un módulo regulable compatibles."
-        else -> "Pedido recibido. Todavía no hay dispositivos vinculados."
+    val actionResponse = when (intent.action) {
+        DeviceAction.TURN_ON -> "Entendí que querés encender la $device$room."
+        DeviceAction.TURN_OFF -> "Entendí que querés apagar la $device$room."
+        DeviceAction.SET_BRIGHTNESS -> {
+            val level = intent.brightnessPercent?.let { " al $it%" } ?: ""
+            "Entendí que querés ajustar la intensidad$level."
+        }
+        else -> "Pedido recibido."
     }
+    return "${hello}${actionResponse} Todavía no hay un módulo vinculado, así que no se ejecutó ninguna acción."
 }
