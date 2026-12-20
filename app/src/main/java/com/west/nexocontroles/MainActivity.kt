@@ -1,5 +1,6 @@
 package com.west.nexocontroles
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -57,6 +58,21 @@ private fun NexoControlsScreen() {
         }
     }
 
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val speechIntent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-AR")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "Hablá con NEXO")
+            }
+            voiceLauncher.launch(speechIntent)
+        } else {
+            response = "Necesito permiso de micrófono para escuchar tu pedido. Podés habilitarlo en los permisos de la aplicación."
+        }
+    }
+
     val background = Color(0xFF07111D)
     val panel = Color(0xFF102235)
     val cyan = Color(0xFF35E6FF)
@@ -93,14 +109,7 @@ private fun NexoControlsScreen() {
                     Text("HABLÁ CON NEXO", color = cyan, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Text("Decime qué necesitás hacer en tu hogar.", color = Color.White, fontSize = 17.sp)
                     Button(
-                        onClick = {
-                            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-AR")
-                                putExtra(RecognizerIntent.EXTRA_PROMPT, "Hablá con NEXO")
-                            }
-                            voiceLauncher.launch(intent)
-                        },
+                        onClick = { permissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
                         modifier = Modifier.fillMaxWidth().height(54.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = cyan, contentColor = background)
                     ) {
