@@ -34,3 +34,8 @@ El APK de depuración se genera en `app/build/outputs/apk/debug/app-debug.apk`.
 ## Seguridad del repositorio público
 
 No subir claves, tokens, contraseñas Wi-Fi, direcciones privadas, datos personales ni credenciales de dispositivos. Usar secretos de GitHub Actions para cualquier credencial de CI.
+
+
+## Automatización
+
+Cada push a `main` ejecuta una compilación Android de depuración mediante GitHub Actions y publica el APK como artefacto descargable cuando la compilación termina correctamente.
